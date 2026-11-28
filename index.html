@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#212121">
   <meta name="description" content="OuškoAI – chytrý liščí společník.">
   <title>OuškoAI</title>
@@ -11,6 +11,9 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <style>
     :root{color-scheme:dark;--bg:#212121;--side:#171717;--panel:#2b2b2b;--panel-hover:#303030;--line:#ffffff16;--text:#f4f4f4;--muted:#a3a3a3;--accent:#f29a45;--accent-hover:#ffb36b;--danger:#ff7777}
     *{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;overflow:hidden}button,textarea{font:inherit}button{color:inherit}
@@ -118,6 +121,54 @@
     @keyframes flyPop{from{opacity:0;transform:scale(.55) rotate(-10deg)}}@keyframes flyOut{to{opacity:0;transform:translateY(-26px) scale(.95);filter:blur(5px)}}
     html.no-motion *{animation:none!important;transition-duration:.01ms!important}html.no-motion .typing i{animation:pulse 1s infinite!important}
     @media(max-width:720px){.app{padding:0;gap:0}.main{border-radius:0;border:0}.topbar{margin:8px 10px 0}.sidebar{height:auto;border-radius:0 24px 24px 0;animation:none}.app.collapsed .sidebar{margin-left:0;opacity:1;pointer-events:auto}.top-actions .icon-btn:first-child{display:none}}
+
+    /* v4 – markdown, okna s kódem, paměť v nastavení */
+    .bubble{min-width:0}.bubble.md{white-space:normal}
+    .md>:first-child{margin-top:0}.md>:last-child{margin-bottom:0}
+    .md p{margin:0 0 .75em}
+    .md h1,.md h2,.md h3,.md h4{margin:1.1em 0 .45em;line-height:1.3;letter-spacing:-.3px}.md h1{font-size:1.35em}.md h2{font-size:1.2em}.md h3{font-size:1.08em}.md h4{font-size:1em}
+    .md strong{color:#fff;font-weight:700}.md em{color:#ffd9b3}
+    .md ul,.md ol{margin:0 0 .75em;padding-left:1.4em}.md li{margin:.25em 0}.md li::marker{color:var(--accent)}
+    .md a{color:#ffb36b;text-decoration:underline;text-underline-offset:3px}
+    .md blockquote{margin:.8em 0;padding:.5em 1em;border-left:3px solid var(--accent);background:#f29a4510;border-radius:0 12px 12px 0;color:#d8cfc6}
+    .md hr{border:0;border-top:1px solid #ffffff1c;margin:1.2em 0}
+    .md :not(pre)>code{background:#ffffff14;border:1px solid #ffffff12;border-radius:7px;padding:.12em .4em;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#ffcf9f}
+    .table-wrap{overflow-x:auto;margin:.8em 0;border:1px solid #ffffff14;border-radius:14px}.md table{border-collapse:collapse;width:100%;font-size:13px}.md th,.md td{padding:8px 12px;border-bottom:1px solid #ffffff10;text-align:left}.md th{background:#ffffff0c;font-weight:700}.md tr:last-child td{border-bottom:0}
+    .code-window{margin:.9em 0;border:1px solid #ffffff1a;border-radius:16px;overflow:hidden;background:#141414;box-shadow:0 10px 28px #0004}
+    .code-bar{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;background:#1f1f1f;border-bottom:1px solid #ffffff12}
+    .dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#ff6b6b}.dots i:nth-child(2){background:#ffc14d}.dots i:nth-child(3){background:#5fd68a}
+    .code-lang{flex:1;font-size:11px;color:#9a9a9a;font-weight:600;text-transform:lowercase}
+    .code-copy{display:flex;align-items:center;gap:6px;border:1px solid #ffffff1a;background:#ffffff08;border-radius:10px;padding:5px 9px;font-size:11px;color:#ccc;cursor:pointer}.code-copy:hover{background:#f29a4520;color:#ffbd75;border-color:#f29a4550}.code-copy svg{width:13px;height:13px}.code-copy.done{color:#8ed6a7;border-color:#72bd8b50}
+    .code-window pre{margin:0;padding:14px 16px;overflow-x:auto;font:12.5px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#e6e1db;white-space:pre}.code-window pre code{background:transparent!important;padding:0!important;border:0!important;font:inherit;color:inherit}
+    .hljs-keyword,.hljs-selector-tag,.hljs-literal,.hljs-built_in{color:#ff9d6e}.hljs-string,.hljs-attr,.hljs-template-variable{color:#a5d6a7}.hljs-number,.hljs-symbol{color:#ffd479}.hljs-comment,.hljs-quote{color:#7d7d7d;font-style:italic}.hljs-title{color:#8ec5ff}.hljs-tag,.hljs-name{color:#ff8fa3}
+    .modal{max-height:calc(100dvh - 36px);overflow-y:auto}
+    .set-field{padding:12px 14px;border-bottom:1px solid #ffffff0c}
+    .modal .set-field label{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:12px;font-weight:600;color:#ddd}.set-field label svg{width:15px;height:15px;color:var(--accent)}
+    .modal .set-field input,.modal .set-field textarea,.modal .set-field select{display:block;width:100%;min-height:0;max-height:none;resize:none;border:1px solid #ffffff22;background:#171717;color:#fff;border-radius:14px;padding:10px 12px;font:inherit;font-size:13px;line-height:1.5;outline:none;transition:border-color .2s}
+    .modal .set-field :is(input,textarea,select):focus{border-color:#d58b4c}
+    .modal .set-hint{display:flex;align-items:center;gap:7px;margin:-2px 4px 14px;font-size:11px;color:#8d8d8d}.set-hint svg{width:13px;height:13px;flex-shrink:0}
+
+    /* v5 – AI bez bubliny, kulaté bubliny uživatele, plynulost na mobilu */
+    html,body{position:fixed;inset:0;width:100%;overflow:hidden;overscroll-behavior:none}
+    .app{height:var(--appH,100dvh)}
+    .chat{scroll-behavior:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+    .message.user{animation:userIn .38s cubic-bezier(.2,.9,.3,1.15) backwards;transform-origin:100% 100%}
+    .message:not(.user){animation:aiIn .45s ease backwards}
+    .message.still{animation:none!important}
+    .message.user .bubble{border-radius:24px;padding:11px 18px;font-size:calc(14.5px*var(--fs,1))}
+    .message:not(.user):not(.error) .bubble{background:none;border:0;padding:0;border-radius:0;max-width:100%;flex:1;font-size:calc(15px*var(--fs,1));line-height:1.8}
+    .md h1{font-size:1.65em}.md h2{font-size:1.35em}.md h3{font-size:1.16em}
+    .caret{display:inline-block;width:7px;height:1em;margin-left:2px;vertical-align:-.15em;border-radius:3px;background:var(--accent);animation:blink .9s steps(2) infinite}
+    .send{transition:transform .28s cubic-bezier(.3,1.5,.5,1),opacity .2s,background .18s}.send.idle{transform:scale(.88)}
+    .composer{transition:border-color .2s,box-shadow .25s,transform .25s}.composer:focus-within{transform:translateY(-2px);box-shadow:0 18px 50px #0005,0 0 0 3px #f29a4518}
+    .modal .set-select{width:auto;min-width:96px;border:1px solid #ffffff22;background:#171717;color:#fff;border-radius:12px;padding:8px 10px;font:inherit;font-size:12px;outline:none}
+    @keyframes userIn{from{opacity:0;transform:translateY(14px) scale(.9)}}@keyframes aiIn{from{opacity:0;transform:translateY(8px)}}@keyframes blink{50%{opacity:0}}@keyframes flyOutM{to{opacity:0;transform:translateY(-18px)}}
+    @media(max-width:720px){
+      textarea{font-size:16px}
+      .topbar,.composer,.modal,.modal-back,.sidebar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+      .brand-icon{animation:none}.welcome-mark{animation:flyPop .8s .2s cubic-bezier(.2,.9,.25,1) backwards}
+      .welcome.leaving{animation:flyOutM .28s ease forwards}.sidebar{will-change:transform}.composer:focus-within{transform:none}
+    }
   </style>
 </head>
 <body>
@@ -184,6 +235,10 @@
       <div class="set-row"><span class="set-ic"><i data-lucide="server"></i></span><div class="set-text"><b>Zdroj odpovědí</b><small>Groq přes server</small></div><span class="set-badge"><i data-lucide="shield-check"></i>Online</span></div>
     </div>
     <div class="set-group">
+      <button class="set-row set-danger" id="clearMem" type="button"><span class="set-ic"><i data-lucide="brain"></i></span><div class="set-text"><b>Smazat paměť Ouška</b><small id="memCount"></small></div><i data-lucide="chevron-right"></i></button>
+      <div class="set-row"><span class="set-ic"><i data-lucide="a-large-small"></i></span><div class="set-text"><b>Velikost textu</b><small>Platí pro celý chat</small></div><select id="optSize" class="set-select"><option value="0.92">Malý</option><option value="1">Střední</option><option value="1.12">Velký</option></select></div>
+    </div>
+    <div class="set-group">
       <label class="set-row" for="optTyping"><span class="set-ic"><i data-lucide="type"></i></span><div class="set-text"><b>Psaní odpovědi</b><small>Text se objevuje postupně</small></div><input type="checkbox" id="optTyping" class="switch"></label>
       <label class="set-row" for="optMotion"><span class="set-ic"><i data-lucide="wand-sparkles"></i></span><div class="set-text"><b>Animace rozhraní</b><small>Přilétání a mizení prvků</small></div><input type="checkbox" id="optMotion" class="switch"></label>
     </div>
@@ -209,14 +264,96 @@
   let conversations = loadConversations();
   let activeId = null;
   let busy = false;
+  let stick = true;
   const SETTINGS_KEY = "ouskoai.settings.v1";
-  const settings = { typing: true, motion: true };
+  const settings = { typing: true, motion: true, size: "1" };
   try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")); } catch {}
+  const MEM_KEY = "ouskoai.memory.v2";
+  let memory = [];
+  try { const m = JSON.parse(localStorage.getItem(MEM_KEY) || "null"); if (Array.isArray(m)) memory = m.filter(x => typeof x === "string").slice(-25); } catch {}
+  if (!memory.length) {
+    try {
+      const o = JSON.parse(localStorage.getItem("ouskoai.memory.v1") || "{}");
+      if (o.name) memory.push("Jméno: " + o.name);
+      if (o.about) memory.push("O uživateli: " + o.about);
+      if (o.style) memory.push("Styl odpovědí: " + o.style);
+      if (o.notes) memory.push("Pokyny: " + o.notes);
+    } catch {}
+  }
+  function saveMemory() { try { localStorage.setItem(MEM_KEY, JSON.stringify(memory)); } catch {} }
+  function userName() { const f = memory.find(x => /^Jméno:/i.test(x)); return f ? f.replace(/^Jméno:\s*/i, "").trim() : ""; }
+  function applyMemory() {
+    const n = userName();
+    $(".welcome p").textContent = n ? "Co dnes společně vymyslíme, " + n + "?" : "Co dnes společně vymyslíme?";
+    $("#memCount").textContent = memory.length ? "Uloženo " + memory.length + (memory.length < 5 ? " informace" : " informací") : "Zatím nic neuloženo";
+  }
+  function memoryContext() {
+    const known = memory.length ? " Co už o uživateli víš: " + memory.slice(-25).join("; ") + "." : "";
+    return "[Interní pokyn, nezmiňuj ho: když se z konverzace dozvíš něco trvalého o uživateli (jméno, kdo je, zájmy, preference, jak chce, abys odpovídal), připoj na úplný konec odpovědi nový řádek ve tvaru [[PAMĚŤ: stručný fakt]] (jméno vždy jako „Jméno: X“). Nikdy neopakuj, co už víš." + known + "]\n\n";
+  }
+  function extractMemory(reply) {
+    const facts = [];
+    const clean = reply.replace(/\[\[\s*PAM[ĚE][ŤT]\s*:\s*([^\]]{2,160})\]\]/gi, (_, f) => { facts.push(f.trim()); return ""; })
+      .replace(/\[\[\s*PAM[^\]]*$/i, "").trimEnd();
+    let changed = false;
+    facts.forEach(f => {
+      if (!f || memory.some(m => m.toLowerCase() === f.toLowerCase())) return;
+      if (/^Jméno:/i.test(f)) memory = memory.filter(m => !/^Jméno:/i.test(m));
+      memory.push(f);
+      changed = true;
+    });
+    if (memory.length > 25) memory = memory.slice(-25);
+    if (changed) { saveMemory(); applyMemory(); }
+    return clean;
+  }
+  function setMarkdown(el, text, final = true) {
+    if (!window.marked || !window.DOMPurify) { el.classList.remove("md"); el.textContent = text; return; }
+    el.classList.add("md");
+    el.innerHTML = DOMPurify.sanitize(marked.parse(text, { gfm: true, breaks: true }));
+    el.querySelectorAll("a").forEach(a => { a.target = "_blank"; a.rel = "noopener noreferrer"; });
+    el.querySelectorAll("table").forEach(t => {
+      const w = document.createElement("div");
+      w.className = "table-wrap";
+      t.replaceWith(w);
+      w.append(t);
+    });
+    el.querySelectorAll("pre").forEach(pre => wrapCode(pre, final));
+    if (final) icons();
+  }
+  function wrapCode(pre, final) {
+    const code = pre.querySelector("code") || pre;
+    const lang = ((code.className.match(/language-([\w+#-]+)/) || [])[1]) || "";
+    if (final && window.hljs) {
+      try {
+        if (lang && hljs.getLanguage(lang)) { code.className = "language-" + lang; hljs.highlightElement(code); }
+        else if (!lang) hljs.highlightElement(code);
+      } catch {}
+    }
+    const win = document.createElement("div");
+    win.className = "code-window";
+    const bar = document.createElement("div");
+    bar.className = "code-bar";
+    bar.innerHTML = '<span class="dots"><i></i><i></i><i></i></span><span class="code-lang"></span><button type="button" class="code-copy"><i data-lucide="copy"></i><span>Kopírovat</span></button>';
+    bar.querySelector(".code-lang").textContent = lang || "kód";
+    const btn = bar.querySelector(".code-copy");
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        btn.classList.add("done");
+        btn.querySelector("span").textContent = "Zkopírováno";
+        setTimeout(() => { btn.classList.remove("done"); btn.querySelector("span").textContent = "Kopírovat"; }, 1800);
+      } catch { notify("Kopírování se nepovedlo."); }
+    });
+    pre.replaceWith(win);
+    win.append(bar, pre);
+  }
   function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} }
   function applySettings() {
     document.documentElement.classList.toggle("no-motion", !settings.motion);
     $("#optTyping").checked = !!settings.typing;
     $("#optMotion").checked = !!settings.motion;
+    $("#optSize").value = settings.size;
+    document.documentElement.style.setProperty("--fs", settings.size);
   }
 
   function loadConversations() {
@@ -229,7 +366,8 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations)); }
     catch { notify("Historii se nepodařilo uložit. V prohlížeči může být plné úložiště."); }
   }
-  function icons() { if (window.lucide) lucide.createIcons(); }
+  let iconFrame = 0;
+  function icons() { if (!window.lucide || iconFrame) return; iconFrame = requestAnimationFrame(() => { iconFrame = 0; lucide.createIcons(); }); }
   function notify(message) {
     toast.textContent = message;
     toast.classList.add("show");
@@ -238,17 +376,40 @@
   }
   function syncSend() { sendButton.classList.toggle("idle", !promptBox.value.trim()); }
   function typeReply(el, text) {
-    if (!settings.typing) { el.textContent = text; return Promise.resolve(); }
+    setMarkdown(el, text, true);
+    if (!settings.typing) return Promise.resolve();
     return new Promise(resolve => {
-      const parts = text.split(/(\s+)/);
-      let i = 0;
-      el.textContent = "";
-      const timer = setInterval(() => {
-        el.textContent += parts.slice(i, i + 3).join("");
-        i += 3;
-        chat.scrollTop = chat.scrollHeight;
-        if (i >= parts.length) { clearInterval(timer); resolve(); }
-      }, 25);
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) if (n.nodeValue) nodes.push([n, n.nodeValue]);
+      nodes.forEach(([node]) => { node.nodeValue = ""; });
+      const total = nodes.reduce((a, [, t]) => a + t.length, 0);
+      const perFrame = Math.max(2, Math.ceil(total / 200));
+      const caret = document.createElement("span");
+      caret.className = "caret";
+      let ni = 0, ci = 0;
+      const step = () => {
+        let budget = perFrame;
+        while (budget > 0 && ni < nodes.length) {
+          const [node, full] = nodes[ni];
+          const take = Math.min(budget, full.length - ci);
+          ci += take; budget -= take;
+          node.nodeValue = full.slice(0, ci);
+          if (ci >= full.length) { ni++; ci = 0; }
+        }
+        if (ni < nodes.length) {
+          const cur = nodes[ni][0];
+          cur.parentNode.insertBefore(caret, cur.nextSibling);
+          if (stick) chat.scrollTop = chat.scrollHeight;
+          requestAnimationFrame(step);
+        } else {
+          caret.remove();
+          if (stick) chat.scrollTop = chat.scrollHeight;
+          resolve();
+        }
+      };
+      requestAnimationFrame(step);
     });
   }
   function currentConversation() { return conversations.find(c => c.id === activeId) || null; }
@@ -312,7 +473,7 @@
     });
     icons();
   }
-  function renderConversation() {
+  function renderConversation(animateLast = false) {
     const conversation = currentConversation();
     chat.replaceChildren();
     if (!conversation || !conversation.messages.length) {
@@ -324,18 +485,19 @@
     welcome.style.display = "none";
     chat.classList.add("active");
     $("#topTitle").textContent = conversation.title;
-    conversation.messages.forEach(message => appendMessage(message.role, message.content, message.error));
+    conversation.messages.forEach((message, idx, all) => appendMessage(message.role, message.content, message.error, animateLast && idx === all.length - 1));
     chat.scrollTop = chat.scrollHeight;
   }
-  function appendMessage(role, text, isError = false) {
+  function appendMessage(role, text, isError = false, animate = true) {
     const wrap = document.createElement("div");
-    wrap.className = "message " + role + (isError ? " error" : "");
+    wrap.className = "message " + role + (isError ? " error" : "") + (animate ? "" : " still");
     const avatar = document.createElement("div");
     avatar.className = "avatar";
     avatar.innerHTML = role === "user" ? '<i data-lucide="user-round"></i>' : '<i data-lucide="paw-print"></i>';
     const bubble = document.createElement("div");
     bubble.className = "bubble";
-    bubble.textContent = text;
+    if (role === "assistant" && !isError && text) setMarkdown(bubble, text, true);
+    else bubble.textContent = text;
     wrap.append(avatar, bubble);
     chat.append(wrap);
     icons();
@@ -345,7 +507,6 @@
   function setBusy(value) {
     busy = value;
     sendButton.disabled = value;
-    promptBox.disabled = value;
   }
   async function ensureSupabaseSession() {
     if (!supabaseClient) throw new Error("Nepodařilo se načíst připojení. Obnov stránku a zkus to znovu.");
@@ -389,7 +550,7 @@
     promptBox.value = "";
     promptBox.style.height = "auto";
     syncSend();
-    renderConversation();
+    renderConversation(true);
     const typing = appendMessage("assistant", "");
     typing.querySelector(".bubble").innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
     setBusy(true);
@@ -400,6 +561,8 @@
         .slice(-20)
         .map(m => ({ role: m.role, content: m.content }));
       if (messages[0]?.role === "assistant") messages.shift();
+      const ctx = memoryContext();
+      if (ctx && messages.length) messages[0].content = ctx + messages[0].content.slice(0, 8000 - ctx.length);
       const { data, error } = await supabaseClient.functions.invoke("ousko-chat", { body: { messages } });
       if (error) {
         let detail = error.message || "Server neodpověděl.";
@@ -409,7 +572,7 @@
         }
         throw new Error(detail);
       }
-      const reply = typeof data?.reply === "string" ? data.reply.trim() : "";
+      const reply = extractMemory(typeof data?.reply === "string" ? data.reply.trim() : "");
       if (!reply) throw new Error(data?.error || "Ouško zatím neposlalo odpověď.");
       conversation.messages.push({ role: "assistant", content: reply });
       conversation.updatedAt = Date.now();
@@ -426,7 +589,6 @@
       appendMessage("assistant", message, true);
     } finally {
       setBusy(false);
-      promptBox.focus();
       chat.scrollTop = chat.scrollHeight;
     }
   }
@@ -451,6 +613,21 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape") settingsModal.classList.remove("show"); });
   $("#optTyping").addEventListener("change", e => { settings.typing = e.target.checked; saveSettings(); });
   $("#optMotion").addEventListener("change", e => { settings.motion = e.target.checked; saveSettings(); applySettings(); });
+  $("#clearMem").addEventListener("click", () => { memory = []; saveMemory(); applyMemory(); notify("Paměť byla smazána."); });
+  $("#optSize").addEventListener("change", e => { settings.size = e.target.value; saveSettings(); applySettings(); });
+  sendButton.addEventListener("pointerdown", e => e.preventDefault());
+  chat.addEventListener("scroll", () => { stick = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 140; }, { passive: true });
+  if (window.visualViewport) {
+    const vv = window.visualViewport;
+    const fit = () => {
+      document.documentElement.style.setProperty("--appH", vv.height + "px");
+      window.scrollTo(0, 0);
+      if (stick) chat.scrollTop = chat.scrollHeight;
+    };
+    vv.addEventListener("resize", fit);
+    vv.addEventListener("scroll", () => window.scrollTo(0, 0));
+    fit();
+  }
   let armed = false;
   $("#clearAll").addEventListener("click", () => {
     if (busy) return notify("Počkej, až Ouško dopoví.");
@@ -479,6 +656,7 @@
   renderHistory();
   if (conversations.length) selectConversation([...conversations].sort((a,b) => b.updatedAt - a.updatedAt)[0].id);
   applySettings();
+  applyMemory();
   icons();
   syncSend();
   if (window.innerWidth > 720) promptBox.focus();
