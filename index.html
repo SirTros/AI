@@ -19,7 +19,7 @@
     .new-chat{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border:1px solid #ffffff22;border-radius:12px;background:transparent;text-align:left;cursor:pointer;font-size:13px;font-weight:600;transition:.18s}.new-chat:hover{background:#ffffff0b}.new-chat svg{width:17px;height:17px;color:var(--accent)}
     .history-label{font-size:11px;color:#888;padding:23px 10px 9px;font-weight:700;letter-spacing:.7px;text-transform:uppercase}.history{overflow:auto;flex:1;min-height:0}.history-empty{color:#777;font-size:12px;line-height:1.6;padding:8px 10px}.history-item{display:flex;align-items:center;gap:5px;margin:2px 0}.history-select{min-width:0;flex:1;border:0;border-radius:9px;padding:10px;background:transparent;text-align:left;color:#d6d6d6;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.history-item:hover,.history-item.active{background:#ffffff12}.history-item.active .history-select{color:#fff}.delete-chat{width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:#888;display:grid;place-items:center;cursor:pointer;opacity:0}.history-item:hover .delete-chat{opacity:1}.delete-chat:hover{color:var(--danger);background:#ff77771a}.delete-chat svg{width:15px;height:15px}
     .side-bottom{padding:12px 8px 2px;border-top:1px solid #ffffff12;color:#777;font-size:11px;line-height:1.5}.side-bottom span{color:#aaa}
-    .main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}.topbar{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #ffffff0a;flex-shrink:0}.top-left{display:flex;align-items:center;gap:10px}.mobile-menu{display:none}.top-title{font-size:13px;font-weight:700;color:#e5e5e5}.model-label{font-size:11px;color:#999;background:#ffffff0b;border:1px solid #ffffff12;padding:6px 9px;border-radius:8px}
+    .main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}.topbar{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #ffffff0a;flex-shrink:0}.top-left{display:flex;align-items:center;gap:10px}.mobile-menu{display:grid}.top-title{font-size:13px;font-weight:700;color:#e5e5e5}
     .content{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}.welcome{margin:auto;text-align:center;padding:35px 20px 55px;max-width:680px}.welcome-mark{width:76px;height:76px;border-radius:27px;background:linear-gradient(145deg,#ffc27d,#e77b2d);color:#24170f;display:grid;place-items:center;margin:0 auto 24px;box-shadow:0 15px 48px #e77b2d26}.welcome-mark svg{width:42px;height:42px}.welcome h1{font-size:clamp(27px,4vw,38px);letter-spacing:-1.3px;margin:0 0 11px}.welcome p{font-size:14px;color:#a6a6a6;line-height:1.7;margin:0 0 25px}.suggestions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}.suggestion{background:#ffffff08;border:1px solid #ffffff1b;border-radius:13px;padding:10px 13px;color:#d1d1d1;font-size:12px;cursor:pointer;transition:.18s}.suggestion:hover{background:#f29a4512;border-color:#f29a4570}
     .chat{display:none;flex:1;overflow:auto;padding:28px 22px 24px;scroll-behavior:smooth}.chat.active{display:block}.message{display:flex;gap:13px;max-width:790px;margin:0 auto 25px;animation:rise .2s ease}.message.user{justify-content:flex-end}.avatar{width:30px;height:30px;border-radius:50%;flex-shrink:0;background:#f29a4520;color:#ffbd75;display:grid;place-items:center;margin-top:2px}.avatar svg{width:17px;height:17px}.message.user .avatar{display:none}.bubble{max-width:min(83%,690px);font-size:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;color:#e8e8e8}.message.user .bubble{background:#303030;border:1px solid #ffffff12;border-radius:20px;padding:11px 16px;color:#f5f5f5}.message.error .bubble{color:#ffaaa3;background:#ff777710;border:1px solid #ff77772b;border-radius:12px;padding:10px 13px}.typing{display:inline-flex;gap:5px;padding:9px 2px}.typing i{width:6px;height:6px;border-radius:50%;background:#c9a17c;animation:pulse 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
     .composer-area{padding:12px 20px max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 15%);flex-shrink:0}.composer{max-width:790px;margin:auto;border:1px solid #ffffff28;background:#2b2b2b;border-radius:25px;padding:10px 11px 10px 18px;display:flex;align-items:flex-end;gap:10px;box-shadow:0 12px 35px #0002;transition:.18s}.composer:focus-within{border-color:#a66a3c;box-shadow:0 0 0 3px #f29a4510}textarea{flex:1;resize:none;outline:0;border:0;background:transparent;color:var(--text);min-height:28px;max-height:160px;padding:7px 0;line-height:1.5;font-size:14px}textarea::placeholder{color:#929292}.send{width:39px;height:39px;border:0;border-radius:50%;background:#f1f1f1;color:#202020;display:grid;place-items:center;cursor:pointer;flex-shrink:0;transition:.18s}.send:hover{background:#fff;transform:translateY(-1px)}.send:disabled{opacity:.35;cursor:default;transform:none}.send svg{width:19px;height:19px}.composer-note{text-align:center;color:#777;font-size:10px;margin:9px 0 0}
@@ -29,18 +29,12 @@
     @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes pulse{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
     @media(max-width:720px){.sidebar{position:fixed;left:0;top:0;bottom:0;width:min(290px,86vw);transform:translateX(-102%);transition:transform .22s ease;box-shadow:15px 0 50px #0005}.sidebar.open{transform:translateX(0)}.backdrop.show{display:block;position:fixed;inset:0;background:#0009;z-index:4}.mobile-menu{display:grid}.topbar{padding:0 13px}.chat{padding:22px 14px}.composer-area{padding-left:12px;padding-right:12px}.welcome{padding:30px 18px 45px}.welcome p{font-size:13px}.suggestion{font-size:11px}.delete-chat{opacity:1}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-  
+
     /* Jemné vizuální doladění OuškoAI */
-    body{
-      background:
-        radial-gradient(ellipse at 72% -18%,#75431f38 0,transparent 42%),
-        radial-gradient(ellipse at 8% 105%,#39271930 0,transparent 38%),
-        var(--bg);
-    }
+    body{background:radial-gradient(ellipse at 72% -18%,#75431f38 0,transparent 42%),radial-gradient(ellipse at 8% 105%,#39271930 0,transparent 38%),var(--bg)}
     .sidebar{background:linear-gradient(180deg,#191919 0%,#151515 100%);border-right:1px solid #ffffff12}
     .brand-icon,.welcome-mark{box-shadow:0 12px 38px #e77b2d2b, inset 0 1px 0 #ffffff66}
     .topbar{background:#202020b8;backdrop-filter:blur(16px);border-bottom-color:#ffffff12}
-    .model-label{color:#f3c79d;background:#f29a4510;border-color:#f29a4530}
     .api-button{border-color:#72bd8b35;background:#72bd8b0d;color:#c5e8d0}
     .api-button svg{color:#8ed6a7}
     .welcome-mark{position:relative}
@@ -53,12 +47,77 @@
     .send:hover{background:linear-gradient(145deg,#ffe0c1,#ffad66)}
     .message:not(.user) .bubble{color:#f0ece8}
     .avatar{box-shadow:inset 0 0 0 1px #f29a4530}
-    @media(max-width:720px){
-      .topbar{background:#202020ed}
-      .welcome-mark{width:70px;height:70px}
-      .composer{border-radius:22px}
-    }
+    @media(max-width:720px){.topbar{background:#202020ed}.welcome-mark{width:70px;height:70px}.composer{border-radius:22px}}
 
+    /* Přehlednější horní lišta, zaoblení a animace */
+    .sidebar{border-radius:0 28px 28px 0}
+    .new-chat,.history-item,.history-select,.side-action,.icon-btn,.api-button{border-radius:16px}
+    .topbar{height:66px;margin:10px 18px 0;padding:0 14px;border:1px solid #ffffff14;border-radius:22px;box-shadow:0 10px 30px #0003;animation:drop .5s ease backwards}
+    .top-left{min-width:0}.top-mark{width:40px;height:40px;border-radius:15px;flex-shrink:0;background:linear-gradient(145deg,#ffc27d,#e77b2d);color:#24170f;display:grid;place-items:center;box-shadow:0 6px 18px #e77b2d30}.top-mark svg{width:21px;height:21px}
+    .top-text{min-width:0}.top-title{max-width:46vw;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .top-sub{display:flex;align-items:center;gap:6px;font-size:11px;color:#8ed6a7;margin-top:3px}.dot{width:7px;height:7px;border-radius:50%;background:#8ed6a7;animation:ping 2s infinite}
+    .message.user .bubble{border-radius:22px 22px 6px 22px}
+    .message:not(.user) .bubble{background:#ffffff08;border:1px solid #ffffff0d;border-radius:22px 22px 22px 6px;padding:11px 16px}
+    .message{animation:rise .35s cubic-bezier(.2,.8,.3,1) backwards}
+    .composer{border-radius:30px}.suggestion{border-radius:16px}.toast{border-radius:16px}
+    .modal{border-radius:28px;animation:pop .3s cubic-bezier(.2,.9,.3,1.2)}.modal input,.modal-actions button{border-radius:15px}
+    .modal-back.show{animation:fade .2s ease}
+    .brand-icon{animation:float 5s ease-in-out infinite}.welcome-mark{animation:float 4s ease-in-out infinite}
+    .welcome h1,.welcome p{animation:rise .6s ease backwards}.welcome p{animation-delay:.1s}
+    .suggestion{animation:rise .5s ease backwards}.suggestion:nth-child(2){animation-delay:.08s}.suggestion:nth-child(3){animation-delay:.16s}.suggestion:nth-child(4){animation-delay:.24s}
+    .history-item{animation:slide .3s ease backwards}
+    .new-chat:hover,.api-button:hover{transform:translateY(-1px)}
+    button{transition:transform .15s,background .18s,opacity .18s,border-color .18s}button:active{transform:scale(.95)}
+    .send.idle{opacity:.45}
+    @keyframes drop{from{opacity:0;transform:translateY(-14px)}}@keyframes float{50%{transform:translateY(-6px)}}
+    @keyframes ping{0%{box-shadow:0 0 0 0 #8ed6a799}70%,100%{box-shadow:0 0 0 7px #8ed6a700}}
+    @keyframes pop{from{opacity:0;transform:scale(.9)}}@keyframes slide{from{opacity:0;transform:translateX(-10px)}}@keyframes fade{from{opacity:0}}
+    @media(max-width:720px){.sidebar{border-radius:0 24px 24px 0}.topbar{margin:8px 10px 0;height:60px}.top-mark,.top-sub{display:none}.top-title{max-width:40vw}.api-button span{display:none}.api-button{padding:9px}}
+
+    /* v3 – modernější vzhled, nastavení, přilétání a mizení prvků */
+    .app{padding:10px;gap:10px}
+    .sidebar{height:100%;border-radius:26px;border:1px solid #ffffff12;transition:margin-left .4s cubic-bezier(.3,.8,.2,1),opacity .3s ease;animation:flyL .7s cubic-bezier(.2,.9,.25,1) backwards}
+    .app.collapsed .sidebar{margin-left:-292px;opacity:0;pointer-events:none}
+    .main{background:radial-gradient(ellipse at 70% -10%,#75431f30,transparent 45%),#1c1c1c;border:1px solid #ffffff10;border-radius:26px;overflow:hidden}
+    .topbar{margin:10px 12px 0;background:#262626cc}
+    .composer-area{background:linear-gradient(transparent,#1c1c1c 18%)}
+    .composer{border-radius:32px;backdrop-filter:blur(14px)}.send{width:42px;height:42px}
+    .top-actions{gap:6px}.top-actions .icon-btn,.topbar .mobile-menu{border-color:#ffffff14;background:#ffffff08;border-radius:15px}
+    .top-actions .icon-btn:hover,.topbar .mobile-menu:hover{background:#f29a4520;border-color:#f29a4550;color:#ffbd75}
+    .history-select{display:flex;align-items:center;gap:9px;border-radius:14px}.history-select svg{width:15px;height:15px;flex-shrink:0;opacity:.55}.history-select span{overflow:hidden;text-overflow:ellipsis}
+    .history-item.active{background:linear-gradient(90deg,#f29a4522,#ffffff0a);box-shadow:inset 2px 0 0 var(--accent)}
+    .side-bottom{display:flex;flex-direction:column;gap:6px;padding:12px 0 2px}
+    .side-settings{display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:600;cursor:pointer}.side-settings:hover{background:#ffffff12}.side-settings svg{width:17px;height:17px;color:var(--accent)}.side-bottom .side-settings span{color:#ddd}
+    .side-note{display:flex;align-items:center;gap:7px;padding:0 12px 4px;font-size:11px;color:#777}.side-note svg{width:13px;height:13px;flex-shrink:0}.side-note em{font-style:normal}
+    .suggestion{display:inline-flex;align-items:center;gap:8px;padding:11px 15px}.suggestion svg{width:15px;height:15px;color:var(--accent)}
+    /* nastavení */
+    .modal-back{backdrop-filter:blur(8px)}
+    .modal{width:min(460px,100%);background:linear-gradient(160deg,#2b2b2bee,#1f1f1ff2);backdrop-filter:blur(22px);padding:20px;border-radius:28px}
+    .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .modal h2{display:flex;align-items:center;gap:10px;margin:0;font-size:19px;letter-spacing:-.4px}.modal h2 svg{width:20px;height:20px;color:var(--accent)}
+    .set-group{background:#ffffff08;border:1px solid #ffffff10;border-radius:20px;margin-bottom:12px;overflow:hidden}
+    .modal .set-row{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:13px 14px;background:transparent;border:0;border-bottom:1px solid #ffffff0c;border-radius:0;text-align:left;font-size:13px;color:inherit;cursor:pointer;transition:background .18s}
+    .modal .set-row:last-child{border-bottom:0}.modal .set-row:hover{background:#ffffff08}
+    .set-ic{width:36px;height:36px;border-radius:12px;background:#f29a4518;color:#ffbd75;display:grid;place-items:center;flex-shrink:0}.set-ic svg{width:18px;height:18px}
+    .set-text{flex:1;min-width:0}.set-text b{display:block;font-size:13px;font-weight:600}.set-text small{display:block;font-size:11px;color:#8d8d8d;margin-top:2px}
+    .set-badge{display:flex;align-items:center;gap:5px;font-size:11px;color:#8ed6a7;background:#72bd8b14;border:1px solid #72bd8b30;padding:5px 9px;border-radius:99px}.set-badge svg{width:13px;height:13px}
+    .set-danger .set-ic{background:#ff77771a;color:var(--danger)}.set-danger>svg{width:17px;height:17px;color:#777}
+    .modal input.switch{-webkit-appearance:none;appearance:none;width:44px;height:26px;padding:0;margin:0;border:0;border-radius:99px;background:#ffffff1f;position:relative;cursor:pointer;flex-shrink:0;transition:background .25s}
+    .modal input.switch:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
+    .modal input.switch:checked{background:linear-gradient(145deg,#ffb36b,#e77b2d)}.modal input.switch:checked:after{transform:translateX(18px)}
+    /* přilétání prvků při načtení a odlétání úvodu */
+    .topbar{animation:flyT .7s .1s cubic-bezier(.2,.9,.25,1) backwards}
+    .side-top{animation:flyL .6s .15s cubic-bezier(.2,.9,.25,1) backwards}.new-chat{animation:flyL .6s .25s cubic-bezier(.2,.9,.25,1) backwards}.history-label{animation:flyL .6s .32s cubic-bezier(.2,.9,.25,1) backwards}.side-bottom{animation:flyL .6s .4s cubic-bezier(.2,.9,.25,1) backwards}
+    .top-left>*{animation:flyT .6s .2s cubic-bezier(.2,.9,.25,1) backwards}.top-left>*:nth-child(2){animation-delay:.28s}.top-left>*:nth-child(3){animation-delay:.36s}
+    .top-actions>*{animation:flyT .6s .35s cubic-bezier(.2,.9,.25,1) backwards}.top-actions>*:nth-child(2){animation-delay:.43s}
+    .composer-area{animation:flyB .7s .3s cubic-bezier(.2,.9,.25,1) backwards}
+    .welcome-mark{animation:flyPop .8s .2s cubic-bezier(.2,.9,.25,1) backwards,float 4s 1s ease-in-out infinite}
+    .welcome h1{animation-delay:.35s}.welcome p{animation-delay:.45s}.suggestion:nth-child(1){animation-delay:.55s}.suggestion:nth-child(2){animation-delay:.63s}.suggestion:nth-child(3){animation-delay:.71s}
+    .welcome.leaving{animation:flyOut .32s ease forwards}
+    @keyframes flyL{from{opacity:0;transform:translateX(-44px)}}@keyframes flyT{from{opacity:0;transform:translateY(-28px)}}@keyframes flyB{from{opacity:0;transform:translateY(36px)}}
+    @keyframes flyPop{from{opacity:0;transform:scale(.55) rotate(-10deg)}}@keyframes flyOut{to{opacity:0;transform:translateY(-26px) scale(.95);filter:blur(5px)}}
+    html.no-motion *{animation:none!important;transition-duration:.01ms!important}html.no-motion .typing i{animation:pulse 1s infinite!important}
+    @media(max-width:720px){.app{padding:0;gap:0}.main{border-radius:0;border:0}.topbar{margin:8px 10px 0}.sidebar{height:auto;border-radius:0 24px 24px 0;animation:none}.app.collapsed .sidebar{margin-left:0;opacity:1;pointer-events:auto}.top-actions .icon-btn:first-child{display:none}}
   </style>
 </head>
 <body>
@@ -71,29 +130,36 @@
     <button class="new-chat" id="newChat"><i data-lucide="square-pen"></i><span>Nový chat</span></button>
     <div class="history-label">Historie</div>
     <div class="history" id="historyList"><div class="history-empty">Zatím tu nejsou žádné konverzace.</div></div>
-    <div class="side-bottom">Konverzace se ukládají <span>v tomto prohlížeči</span>.</div>
+    <div class="side-bottom">
+      <button class="side-settings" id="sideSettings" type="button"><i data-lucide="settings-2"></i><span>Nastavení</span></button>
+      <div class="side-note"><i data-lucide="hard-drive"></i><em>Konverzace jsou jen v tomto prohlížeči</em></div>
+    </div>
   </aside>
   <div class="backdrop" id="backdrop"></div>
   <section class="main">
     <header class="topbar">
       <div class="top-left">
-        <button class="icon-btn mobile-menu" id="menu" aria-label="Otevřít historii"><i data-lucide="menu"></i></button>
-        <div class="top-title" id="topTitle">Nový chat</div>
+        <button class="icon-btn mobile-menu" id="menu" aria-label="Postranní panel" title="Postranní panel"><i data-lucide="panel-left"></i></button>
+        <div class="top-mark"><i data-lucide="paw-print"></i></div>
+        <div class="top-text">
+          <div class="top-title" id="topTitle">Nový chat</div>
+          <div class="top-sub"><i class="dot"></i>Ouško je online</div>
+        </div>
       </div>
       <div class="top-actions">
-        <div class="model-label">Claude Sonnet 5.5</div>
-        <button class="api-button" id="apiSettings" type="button"><i data-lucide="shield-check"></i><span id="apiStatus">Claude přes server</span></button>
+        <button class="icon-btn" id="topNew" type="button" aria-label="Nový chat" title="Nový chat"><i data-lucide="square-pen"></i></button>
+        <button class="icon-btn" id="apiSettings" type="button" aria-label="Nastavení" title="Nastavení"><i data-lucide="settings-2"></i></button>
       </div>
     </header>
     <main class="content">
       <section class="welcome" id="welcome">
         <div class="welcome-mark"><i data-lucide="paw-print"></i></div>
-        <h1>Ahoj, já jsem Ouško. 🦊</h1>
+        <h1>Ahoj, já jsem Ouško.</h1>
         <p>Co dnes společně vymyslíme?</p>
         <div class="suggestions">
-          <button class="suggestion">Vymysli mi nový projekt</button>
-          <button class="suggestion">Vysvětli mi něco zajímavého</button>
-          <button class="suggestion">Pojďme si povídat</button>
+          <button class="suggestion"><i data-lucide="message-circle"></i>Pojďme si povídat</button>
+          <button class="suggestion"><i data-lucide="lightbulb"></i>Poraď mi s nápadem</button>
+          <button class="suggestion"><i data-lucide="book-open"></i>Vysvětli mi něco jednoduše</button>
         </div>
       </section>
       <section class="chat" id="chat" aria-live="polite"></section>
@@ -101,7 +167,7 @@
     <div class="composer-area">
       <form class="composer" id="form">
         <textarea id="prompt" rows="1" maxlength="8000" placeholder="Napiš Ouškovi zprávu…" aria-label="Zpráva"></textarea>
-        <button class="send" id="send" type="submit" aria-label="Odeslat"><i data-lucide="arrow-up"></i></button>
+        <button class="send idle" id="send" type="submit" aria-label="Odeslat"><i data-lucide="arrow-up"></i></button>
       </form>
       <div class="composer-note">OuškoAI může občas udělat chybu. Důležité informace si ověř.</div>
     </div>
@@ -110,14 +176,25 @@
 <div class="toast" id="toast" role="status"></div>
 <div class="modal-back" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
   <div class="modal">
-    <h2 id="apiModalTitle">Ouško je připojené přes server 🦊</h2>
-    <p>Claude odpovídá přes Supabase. Tajný API klíč zůstává na serveru a do této stránky se nevkládá.</p>
-    <div class="modal-actions"><button type="button" class="primary" id="closeApiModal">Rozumím</button></div>
-    <p class="modal-note">Používání Claude API může spotřebovávat placené kredity. Používej ho se souhlasem rodiče.</p>
+    <div class="modal-head">
+      <h2 id="apiModalTitle"><i data-lucide="settings-2"></i>Nastavení</h2>
+      <button class="icon-btn" id="closeApiModal" type="button" aria-label="Zavřít" title="Zavřít"><i data-lucide="x"></i></button>
+    </div>
+    <div class="set-group">
+      <div class="set-row"><span class="set-ic"><i data-lucide="server"></i></span><div class="set-text"><b>Zdroj odpovědí</b><small>Groq přes server</small></div><span class="set-badge"><i data-lucide="shield-check"></i>Online</span></div>
+    </div>
+    <div class="set-group">
+      <label class="set-row" for="optTyping"><span class="set-ic"><i data-lucide="type"></i></span><div class="set-text"><b>Psaní odpovědi</b><small>Text se objevuje postupně</small></div><input type="checkbox" id="optTyping" class="switch"></label>
+      <label class="set-row" for="optMotion"><span class="set-ic"><i data-lucide="wand-sparkles"></i></span><div class="set-text"><b>Animace rozhraní</b><small>Přilétání a mizení prvků</small></div><input type="checkbox" id="optMotion" class="switch"></label>
+    </div>
+    <div class="set-group">
+      <button class="set-row set-danger" id="clearAll" type="button"><span class="set-ic"><i data-lucide="trash-2"></i></span><div class="set-text"><b>Smazat všechny konverzace</b><small>Nelze vrátit zpět</small></div><i data-lucide="chevron-right"></i></button>
+    </div>
+    <p class="modal-note">OuškoAI od SirTrose · API: Groq</p>
   </div>
 </div>
 <script>
-  // Veřejný publishable klíč je určený pro web; tajný Anthropic klíč zůstává na serveru.
+  // Veřejný publishable klíč je určený pro web; tajný Groq klíč zůstává na serveru (Supabase tabulka AI, sloupec API).
   const SUPABASE_URL = "https://knpkaoddloxtzdtzwjle.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_6_Qh3KpwhahrywU2o2irDg_ffK-MP3z";
   const supabaseClient = window.supabase?.createClient
@@ -132,6 +209,15 @@
   let conversations = loadConversations();
   let activeId = null;
   let busy = false;
+  const SETTINGS_KEY = "ouskoai.settings.v1";
+  const settings = { typing: true, motion: true };
+  try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")); } catch {}
+  function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} }
+  function applySettings() {
+    document.documentElement.classList.toggle("no-motion", !settings.motion);
+    $("#optTyping").checked = !!settings.typing;
+    $("#optMotion").checked = !!settings.motion;
+  }
 
   function loadConversations() {
     try {
@@ -149,6 +235,21 @@
     toast.classList.add("show");
     clearTimeout(notify.timer);
     notify.timer = setTimeout(() => toast.classList.remove("show"), 3200);
+  }
+  function syncSend() { sendButton.classList.toggle("idle", !promptBox.value.trim()); }
+  function typeReply(el, text) {
+    if (!settings.typing) { el.textContent = text; return Promise.resolve(); }
+    return new Promise(resolve => {
+      const parts = text.split(/(\s+)/);
+      let i = 0;
+      el.textContent = "";
+      const timer = setInterval(() => {
+        el.textContent += parts.slice(i, i + 3).join("");
+        i += 3;
+        chat.scrollTop = chat.scrollHeight;
+        if (i >= parts.length) { clearInterval(timer); resolve(); }
+      }, 25);
+    });
   }
   function currentConversation() { return conversations.find(c => c.id === activeId) || null; }
   function makeId() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2); }
@@ -192,8 +293,12 @@
       row.className = "history-item" + (item.id === activeId ? " active" : "");
       const select = document.createElement("button");
       select.className = "history-select";
-      select.textContent = item.title || "Nový chat";
       select.title = item.title || "Nový chat";
+      const ic = document.createElement("i");
+      ic.setAttribute("data-lucide", "message-square");
+      const label = document.createElement("span");
+      label.textContent = item.title || "Nový chat";
+      select.append(ic, label);
       select.addEventListener("click", () => selectConversation(item.id));
       const remove = document.createElement("button");
       remove.className = "delete-chat";
@@ -261,6 +366,13 @@
   async function sendMessage(text) {
     const value = text.trim();
     if (!value || busy) return;
+    if (settings.motion && getComputedStyle(welcome).display !== "none") {
+      busy = true;
+      welcome.classList.add("leaving");
+      await new Promise(r => setTimeout(r, 320));
+      welcome.classList.remove("leaving");
+      busy = false;
+    }
     if (!activeId || !currentConversation()) {
       const conversation = { id: makeId(), title: "Nový chat", updatedAt: Date.now(), messages: [] };
       conversations.unshift(conversation);
@@ -276,6 +388,7 @@
     renderHistory();
     promptBox.value = "";
     promptBox.style.height = "auto";
+    syncSend();
     renderConversation();
     const typing = appendMessage("assistant", "");
     typing.querySelector(".bubble").innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
@@ -301,7 +414,7 @@
       conversation.messages.push({ role: "assistant", content: reply });
       conversation.updatedAt = Date.now();
       saveConversations();
-      typing.querySelector(".bubble").textContent = reply;
+      await typeReply(typing.querySelector(".bubble"), reply);
       renderHistory();
     } catch (error) {
       typing.remove();
@@ -317,24 +430,58 @@
       chat.scrollTop = chat.scrollHeight;
     }
   }
+  const appEl = $(".app"), isMobile = () => window.innerWidth <= 720;
   function openSidebar() { sidebar.classList.add("open"); backdrop.classList.add("show"); }
   function closeSidebar() { sidebar.classList.remove("open"); backdrop.classList.remove("show"); }
+  function toggleSidebar() {
+    if (isMobile()) return sidebar.classList.contains("open") ? closeSidebar() : openSidebar();
+    appEl.classList.toggle("collapsed");
+  }
+  function hideSidebar() { if (isMobile()) closeSidebar(); else appEl.classList.add("collapsed"); }
+  const settingsModal = $("#apiModal");
 
   $("#apiSettings").addEventListener("click", () => $("#apiModal").classList.add("show"));
   $("#closeApiModal").addEventListener("click", () => $("#apiModal").classList.remove("show"));
-  $("#apiStatus").textContent = "Claude přes server";
   $("#apiModal").addEventListener("click", e => { if (e.target.id === "apiModal") $("#apiModal").classList.remove("show"); });
   $("#newChat").addEventListener("click", newConversation);
-  $("#menu").addEventListener("click", openSidebar);
-  $("#collapse").addEventListener("click", closeSidebar);
+  $("#menu").addEventListener("click", toggleSidebar);
+  $("#collapse").addEventListener("click", hideSidebar);
+  $("#topNew").addEventListener("click", newConversation);
+  $("#sideSettings").addEventListener("click", () => { closeSidebar(); settingsModal.classList.add("show"); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") settingsModal.classList.remove("show"); });
+  $("#optTyping").addEventListener("change", e => { settings.typing = e.target.checked; saveSettings(); });
+  $("#optMotion").addEventListener("change", e => { settings.motion = e.target.checked; saveSettings(); applySettings(); });
+  let armed = false;
+  $("#clearAll").addEventListener("click", () => {
+    if (busy) return notify("Počkej, až Ouško dopoví.");
+    const hint = $("#clearAll small");
+    if (!armed) {
+      armed = true;
+      hint.textContent = "Klikni znovu pro potvrzení";
+      setTimeout(() => { armed = false; hint.textContent = "Nelze vrátit zpět"; }, 3000);
+      return;
+    }
+    armed = false;
+    hint.textContent = "Nelze vrátit zpět";
+    conversations = [];
+    activeId = null;
+    saveConversations();
+    renderHistory();
+    renderConversation();
+    settingsModal.classList.remove("show");
+    notify("Konverzace byly smazány.");
+  });
   backdrop.addEventListener("click", closeSidebar);
   $("#form").addEventListener("submit", e => { e.preventDefault(); sendMessage(promptBox.value); });
-  promptBox.addEventListener("input", () => { promptBox.style.height = "auto"; promptBox.style.height = Math.min(promptBox.scrollHeight, 160) + "px"; });
+  promptBox.addEventListener("input", () => { promptBox.style.height = "auto"; promptBox.style.height = Math.min(promptBox.scrollHeight, 160) + "px"; syncSend(); });
   promptBox.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#form").requestSubmit(); } });
   document.querySelectorAll(".suggestion").forEach(button => button.addEventListener("click", () => sendMessage(button.textContent)));
   renderHistory();
   if (conversations.length) selectConversation([...conversations].sort((a,b) => b.updatedAt - a.updatedAt)[0].id);
+  applySettings();
   icons();
+  syncSend();
+  if (window.innerWidth > 720) promptBox.focus();
 </script>
 </body>
 </html>
