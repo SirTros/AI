@@ -169,6 +169,31 @@
       .brand-icon{animation:none}.welcome-mark{animation:flyPop .8s .2s cubic-bezier(.2,.9,.25,1) backwards}
       .welcome.leaving{animation:flyOutM .28s ease forwards}.sidebar{will-change:transform}.composer:focus-within{transform:none}
     }
+
+    /* Upozornění na limit – karta ve stylu ChatGPT, skrytá až do skutečné chyby 429 */
+    .rate-limit-banner{
+      display:none;
+      width:min(960px,100%);
+      margin:0 auto 12px;
+      padding:17px 20px;
+      align-items:center;
+      gap:15px;
+      background:linear-gradient(145deg,#292929,#202020);
+      border:1px solid #ffffff20;
+      border-radius:24px;
+      box-shadow:0 12px 34px #0004,inset 0 1px 0 #ffffff08;
+      color:var(--text);
+      animation:rateBannerIn .28s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .rate-limit-banner.show{display:flex}
+    .rate-limit-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:14px;background:#f29a451b;color:#ffbd75}
+    .rate-limit-icon svg{width:21px;height:21px}
+    .rate-limit-copy{min-width:0;flex:1}
+    .rate-limit-title{font-size:14px;font-weight:700;line-height:1.4;margin:0 0 3px;color:#f2f2f2}
+    .rate-limit-text{font-size:13px;line-height:1.5;margin:0;color:#bdbdbd}
+    .rate-limit-time{font-size:11px;line-height:1.4;color:#929292;margin-top:5px}
+    @keyframes rateBannerIn{from{opacity:0;transform:translateY(9px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @media(max-width:720px){.rate-limit-banner{padding:14px 15px;margin-bottom:10px;border-radius:20px;gap:12px}.rate-limit-icon{width:38px;height:38px;flex-basis:38px}.rate-limit-title{font-size:13px}.rate-limit-text{font-size:12px}}
   </style>
 </head>
 <body>
@@ -176,8 +201,7 @@
   <aside class="sidebar" id="sidebar">
     <div class="side-top">
       <div class="brand"><div class="brand-icon"><i data-lucide="paw-print"></i></div><span>OuškoAI</span></div>
-
-            <button class="side-action" id="collapse" aria-label="Zavřít nabídku" title="Zavřít"><i data-lucide="panel-left-close"></i></button>
+      <button class="side-action" id="collapse" aria-label="Zavřít nabídku" title="Zavřít"><i data-lucide="panel-left-close"></i></button>
     </div>
     <button class="new-chat" id="newChat"><i data-lucide="square-pen"></i><span>Nový chat</span></button>
     <div class="history-label">Historie</div>
@@ -217,6 +241,10 @@
       <section class="chat" id="chat" aria-live="polite"></section>
     </main>
     <div class="composer-area">
+      <div class="rate-limit-banner" id="rateLimitBanner" role="status" aria-live="polite">
+        <span class="rate-limit-icon"><i data-lucide="clock-alert"></i></span>
+        <div class="rate-limit-copy"><p class="rate-limit-title">Zprávy jsou dočasně pozastavené</p><p class="rate-limit-text">Píšeš moc zpráv moc rychle. Zkus to za chvíli.</p><div class="rate-limit-time" id="rateLimitTime"></div></div>
+      </div>
       <form class="composer" id="form">
         <textarea id="prompt" rows="1" maxlength="8000" placeholder="Napiš Ouškovi zprávu…" aria-label="Zpráva"></textarea>
         <button class="send idle" id="send" type="submit" aria-label="Odeslat"><i data-lucide="arrow-up"></i></button>
@@ -262,6 +290,8 @@
   const $ = (selector) => document.querySelector(selector);
   const sidebar = $("#sidebar"), backdrop = $("#backdrop"), welcome = $("#welcome"), chat = $("#chat");
   const promptBox = $("#prompt"), sendButton = $("#send"), historyList = $("#historyList"), toast = $("#toast");
+  const rateLimitBanner = $("#rateLimitBanner"), rateLimitTime = $("#rateLimitTime");
+  let rateLimitUntil = 0, rateLimitTimer = null;
   let conversations = loadConversations();
   let activeId = null;
   let busy = false;
@@ -355,8 +385,7 @@
     $("#optMotion").checked = !!settings.motion;
     $("#optSize").value = settings.size;
     document.documentElement.style.setProperty("--fs", settings.size);
-
-    }
+  }
 
   function loadConversations() {
     try {
@@ -376,7 +405,50 @@
     clearTimeout(notify.timer);
     notify.timer = setTimeout(() => toast.classList.remove("show"), 3200);
   }
-  function syncSend() { sendButton.classList.toggle("idle", !promptBox.value.trim()); }
+  function syncSend() {
+    const locked = Date.now() < rateLimitUntil;
+    promptBox.disabled = locked;
+    sendButton.disabled = locked || busy;
+    sendButton.classList.toggle("idle", !promptBox.value.trim());
+  }
+  function updateRateLimitBanner() {
+    const remaining = Math.max(0, rateLimitUntil - Date.now());
+    if (!remaining) {
+      rateLimitUntil = 0;
+      rateLimitBanner.classList.remove("show");
+      rateLimitTime.textContent = "";
+      if (rateLimitTimer) clearInterval(rateLimitTimer);
+      rateLimitTimer = null;
+      syncSend();
+      return;
+    }
+    const seconds = Math.ceil(remaining / 1000);
+    rateLimitTime.textContent = "Znovu můžeš psát přibližně za " + seconds + " s.";
+    rateLimitBanner.classList.add("show");
+    promptBox.disabled = true;
+    sendButton.disabled = true;
+  }
+  function startRateLimitCooldown(error) {
+    let seconds = 60;
+    const headers = error?.context?.headers || error?.headers || error?.context?.response?.headers;
+    try {
+      const retryAfter = headers?.get?.("retry-after");
+      if (retryAfter) {
+        const parsed = Number(retryAfter);
+        seconds = Number.isFinite(parsed) ? parsed : Math.max(1, (Date.parse(retryAfter) - Date.now()) / 1000);
+      }
+      const reset = headers?.get?.("x-ratelimit-reset-requests") || headers?.get?.("x-ratelimit-reset-tokens");
+      if (reset && !headers?.get?.("retry-after")) {
+        const match = String(reset).match(/(\d+(?:\.\d+)?)(ms|s|m)?/i);
+        if (match) seconds = Number(match[1]) * (match[2]?.toLowerCase() === "ms" ? 0.001 : match[2]?.toLowerCase() === "m" ? 60 : 1);
+      }
+    } catch {}
+    seconds = Math.min(3600, Math.max(5, Math.ceil(seconds)));
+    rateLimitUntil = Date.now() + seconds * 1000;
+    updateRateLimitBanner();
+    if (rateLimitTimer) clearInterval(rateLimitTimer);
+    rateLimitTimer = setInterval(updateRateLimitBanner, 1000);
+  }
   function typeReply(el, text) {
     setMarkdown(el, text, true);
     if (!settings.typing) return Promise.resolve();
@@ -508,7 +580,7 @@
   }
   function setBusy(value) {
     busy = value;
-    sendButton.disabled = value;
+    sendButton.disabled = value || Date.now() < rateLimitUntil;
   }
   async function ensureSupabaseSession() {
     if (!supabaseClient) throw new Error("Nepodařilo se načíst připojení. Obnov stránku a zkus to znovu.");
@@ -527,15 +599,14 @@
   }
 
   async function checkOuskoStatus() {
-    if (!supabaseClient) return "Ouško má zastavenou síť.";
+    if (!supabaseClient) return null;
     try {
       const { data, error } = await supabaseClient
         .from("status")
         .select("status, duvod")
         .limit(1)
         .maybeSingle();
-
-          if (error || !data) return "Ouško má zastavenou síť.";
+      if (error || !data) return null;
       const state = String(data.status ?? "").trim().toLowerCase();
       if (state === "on") return null;
       if (state === "off") {
@@ -544,9 +615,9 @@
         if (reason === "error") return "Ouško má přestávku kvůli chybě.";
         if (reason === "bedtime") return "Ouško má přestávku a odpočívá.";
       }
-      return "Ouško má zastavenou síť.";
+      return null;
     } catch {
-      return "Ouško má zastavenou síť.";
+      return null;
     }
   }
 
@@ -565,7 +636,7 @@
 
   async function sendMessage(text) {
     const value = text.trim();
-    if (!value || busy) return;
+    if (!value || busy || Date.now() < rateLimitUntil) { updateRateLimitBanner(); return; }
     if (settings.motion && getComputedStyle(welcome).display !== "none") {
       busy = true;
       welcome.classList.add("leaving");
@@ -628,7 +699,7 @@
       typing.remove();
       const code = shortErrorCode(error);
       if (code === 429) {
-        notify("Píšeš moc zpráv moc rychle. Zkus to za chvíli.");
+        startRateLimitCooldown(error);
       } else {
         const message = "Chyba " + code;
         conversation.messages.push({ role: "assistant", content: message, error: true });
