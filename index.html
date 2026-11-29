@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#212121">
-  <meta name="description" content="OuškoAI – chytrý liščí AI společník od SirTrose.">
+  <meta name="description" content="OuškoAI – chytrý liščí společník.">
   <title>OuškoAI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -183,16 +183,26 @@
       border-radius:24px;
       box-shadow:0 12px 34px #0004,inset 0 1px 0 #ffffff08;
       color:var(--text);
-      animation:rateBannerIn .28s cubic-bezier(.2,.8,.2,1) both;
+      animation:rateBannerIn .48s cubic-bezier(.2,.9,.25,1) both;
+      position:relative;overflow:hidden;
     }
     .rate-limit-banner.show{display:flex}
-    .rate-limit-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:14px;background:#f29a451b;color:#ffbd75}
-    .rate-limit-icon svg{width:21px;height:21px}
+    .rate-limit-banner.show::before{content:"";position:absolute;inset:0 auto 0 -45%;width:35%;pointer-events:none;background:linear-gradient(90deg,transparent,#ffffff08,transparent);transform:skewX(-18deg);animation:rateShimmer 4.5s ease-in-out infinite}
+    .rate-limit-banner::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--rate-progress, 0) * 1%);background:linear-gradient(90deg,#d58b4b,#ffd09c);border-radius:0 5px 5px 0;transition:width .25s linear;box-shadow:0 0 12px #f2a45b66}
+    .rate-limit-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:14px;background:#f29a451b;color:#ffbd75;animation:rateIconFloat 2.4s ease-in-out infinite}
+    .rate-limit-icon svg{width:21px;height:21px;animation:rateIconTurn 8s linear infinite}
     .rate-limit-copy{min-width:0;flex:1}
     .rate-limit-title{font-size:14px;font-weight:700;line-height:1.4;margin:0 0 3px;color:#f2f2f2}
     .rate-limit-text{font-size:13px;line-height:1.5;margin:0;color:#bdbdbd}
     .rate-limit-time{font-size:11px;line-height:1.4;color:#929292;margin-top:5px}
-    @keyframes rateBannerIn{from{opacity:0;transform:translateY(9px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes rateBannerIn{from{opacity:0;transform:translateY(15px) scale(.975);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+    @keyframes rateShimmer{0%,55%{left:-45%}100%{left:130%}}
+    @keyframes rateIconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+    @keyframes rateIconTurn{0%,88%,100%{transform:rotate(0)}93%{transform:rotate(-12deg)}97%{transform:rotate(12deg)}}
+    @keyframes messagePop{0%{opacity:0;transform:translateY(12px) scale(.97)}70%{transform:translateY(-2px) scale(1.005)}100%{opacity:1;transform:translateY(0) scale(1)}}
+    .message:not(.still){animation:messagePop .38s cubic-bezier(.2,.85,.25,1) both}
+    .send:not(:disabled):active{transform:scale(.91)}
+    @media(prefers-reduced-motion:reduce){.rate-limit-banner,.rate-limit-banner::before,.rate-limit-icon,.rate-limit-icon svg,.message:not(.still){animation:none!important;transition:none!important}}
     @media(max-width:720px){.rate-limit-banner{padding:14px 15px;margin-bottom:10px;border-radius:20px;gap:12px}.rate-limit-icon{width:38px;height:38px;flex-basis:38px}.rate-limit-title{font-size:13px}.rate-limit-text{font-size:12px}}
     /* Vlastní decentní posuvníky OuškoAI – napříč zařízeními */
     * {
@@ -323,7 +333,9 @@
   const sidebar = $("#sidebar"), backdrop = $("#backdrop"), welcome = $("#welcome"), chat = $("#chat");
   const promptBox = $("#prompt"), sendButton = $("#send"), historyList = $("#historyList"), toast = $("#toast");
   const rateLimitBanner = $("#rateLimitBanner"), rateLimitTime = $("#rateLimitTime");
-  let rateLimitUntil = 0, rateLimitTimer = null;
+  const RATE_LIMIT_KEY = "ouskoai.rateLimitUntil.v1";
+  let rateLimitUntil = 0, rateLimitTimer = null, rateLimitStartedAt = 0;
+  try { rateLimitUntil = Math.max(0, Number(localStorage.getItem(RATE_LIMIT_KEY)) || 0); } catch {}
   let conversations = loadConversations();
   let activeId = null;
   let busy = false;
@@ -447,7 +459,10 @@
     const remaining = Math.max(0, rateLimitUntil - Date.now());
     if (!remaining) {
       rateLimitUntil = 0;
+      rateLimitStartedAt = 0;
+      try { localStorage.removeItem(RATE_LIMIT_KEY); } catch {}
       rateLimitBanner.classList.remove("show");
+      rateLimitBanner.style.setProperty("--rate-progress", "0");
       rateLimitTime.textContent = "";
       if (rateLimitTimer) clearInterval(rateLimitTimer);
       rateLimitTimer = null;
@@ -455,6 +470,9 @@
       return;
     }
     const seconds = Math.ceil(remaining / 1000);
+    const total = Math.max(1, rateLimitUntil - rateLimitStartedAt);
+    const progress = Math.max(0, Math.min(100, (remaining / total) * 100));
+    rateLimitBanner.style.setProperty("--rate-progress", String(progress));
     rateLimitTime.textContent = "Znovu můžeš psát přibližně za " + seconds + " s.";
     rateLimitBanner.classList.add("show");
     promptBox.disabled = true;
@@ -499,12 +517,24 @@
       }
     } catch {}
 
-    // Zaokrouhlení nahoru + 1 sekunda rezervy kvůli zpoždění.
-    seconds = Math.min(3600, Math.max(2, Math.ceil(seconds || 60) + 1));
-    rateLimitUntil = Date.now() + seconds * 1000;
+    // Použijeme skutečný čas z odpovědi. Nepřepisujeme například 45 sekund na 60.
+    seconds = Math.min(3600, Math.max(1, Math.ceil(seconds || 60)));
+    rateLimitStartedAt = Date.now();
+    rateLimitUntil = rateLimitStartedAt + seconds * 1000;
+    try { localStorage.setItem(RATE_LIMIT_KEY, String(rateLimitUntil)); } catch {}
     updateRateLimitBanner();
     if (rateLimitTimer) clearInterval(rateLimitTimer);
     rateLimitTimer = setInterval(updateRateLimitBanner, 250);
+  }
+
+  // Obnovení limitu po zavření nebo obnovení stránky – počítá se absolutní čas.
+  if (rateLimitUntil > Date.now()) {
+    rateLimitStartedAt = Date.now();
+    updateRateLimitBanner();
+    rateLimitTimer = setInterval(updateRateLimitBanner, 250);
+  } else if (rateLimitUntil) {
+    rateLimitUntil = 0;
+    try { localStorage.removeItem(RATE_LIMIT_KEY); } catch {}
   }
 
   function typeReply(el, text) {
