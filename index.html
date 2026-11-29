@@ -764,7 +764,7 @@
       }
       const messages = conversation.messages
         .filter(m => ["user", "assistant"].includes(m.role) && !m.error)
-        .slice(-30)
+        .slice(-100)
         .map(m => ({ role: m.role, content: m.content }));
       if (messages[0]?.role === "assistant") messages.shift();
       const ctx = memoryContext();
