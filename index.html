@@ -105,9 +105,9 @@
     .set-text{flex:1;min-width:0}.set-text b{display:block;font-size:13px;font-weight:600}.set-text small{display:block;font-size:11px;color:#8d8d8d;margin-top:2px}
     .set-badge{display:flex;align-items:center;gap:5px;font-size:11px;color:#8ed6a7;background:#72bd8b14;border:1px solid #72bd8b30;padding:5px 9px;border-radius:99px}.set-badge svg{width:13px;height:13px}
     .set-danger .set-ic{background:#ff77771a;color:var(--danger)}.set-danger>svg{width:17px;height:17px;color:#777}
-    .modal input.switch{-webkit-appearance:none;appearance:none;width:44px;height:26px;padding:0;margin:0;border:0;border-radius:99px;background:#ffffff1f;position:relative;cursor:pointer;flex-shrink:0;transition:background .25s}
-    .modal input.switch:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
-    .modal input.switch:checked{background:linear-gradient(145deg,#ffb36b,#e77b2d)}.modal input.switch:checked:after{transform:translateX(18px)}
+    .modal input.switch,.fox-menu input.switch{-webkit-appearance:none;appearance:none;width:44px;height:26px;padding:0;margin:0;border:0;border-radius:99px;background:#ffffff1f;position:relative;cursor:pointer;flex-shrink:0;transition:background .25s}
+    .modal input.switch:after,.fox-menu input.switch:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
+    .modal input.switch:checked,.fox-menu input.switch:checked{background:linear-gradient(145deg,#ffb36b,#e77b2d)}.modal input.switch:checked:after,.fox-menu input.switch:checked:after{transform:translateX(18px)}
     /* přilétání prvků při načtení a odlétání úvodu */
     .topbar{animation:flyT .7s .1s cubic-bezier(.2,.9,.25,1) backwards}
     .side-top{animation:flyL .6s .15s cubic-bezier(.2,.9,.25,1) backwards}.new-chat{animation:flyL .6s .25s cubic-bezier(.2,.9,.25,1) backwards}.history-label{animation:flyL .6s .32s cubic-bezier(.2,.9,.25,1) backwards}.side-bottom{animation:flyL .6s .4s cubic-bezier(.2,.9,.25,1) backwards}
@@ -147,6 +147,44 @@
     .modal .set-field input,.modal .set-field textarea,.modal .set-field select{display:block;width:100%;min-height:0;max-height:none;resize:none;border:1px solid #ffffff22;background:#171717;color:#fff;border-radius:14px;padding:10px 12px;font:inherit;font-size:13px;line-height:1.5;outline:none;transition:border-color .2s}
     .modal .set-field :is(input,textarea,select):focus{border-color:#d58b4c}
     .modal .set-hint{display:flex;align-items:center;gap:7px;margin:-2px 4px 14px;font-size:11px;color:#8d8d8d}.set-hint svg{width:13px;height:13px;flex-shrink:0}
+
+    /* Liščí rozcestník na úvodní stránce */
+    .welcome{width:min(760px,100%);max-height:100%;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+    .welcome-extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:22px auto 0;max-width:610px;text-align:left}
+    .welcome-extra-card{min-width:0;display:flex;align-items:center;gap:11px;padding:13px 14px;border:1px solid #ffffff16;border-radius:17px;background:linear-gradient(145deg,#ffffff0c,#ffffff05);color:#eee;text-align:left}
+    button.welcome-extra-card{width:100%;cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
+    button.welcome-extra-card:hover{transform:translateY(-2px);border-color:#f29a4560;background:#f29a4510}
+    .welcome-extra-ic{width:37px;height:37px;flex:0 0 37px;display:grid;place-items:center;border-radius:13px;background:#f29a4518;color:#ffc184}
+    .welcome-extra-ic svg{width:18px;height:18px}
+    .welcome-extra-copy{min-width:0;flex:1}
+    .welcome-extra-copy b{display:block;font-size:12px;font-weight:700}
+    .welcome-extra-copy small{display:block;margin-top:3px;color:#969696;font-size:10px;line-height:1.45}
+    .welcome-extra-arrow{width:15px;height:15px;color:#888;flex:0 0 15px}
+
+    /* Tlačítko + a nabídka Fox mode */
+    .composer{position:relative}
+    .plus-btn{width:39px;height:39px;flex:0 0 39px;border:1px solid #ffffff18;border-radius:50%;display:grid;place-items:center;background:#ffffff0b;color:#d6d6d6;cursor:pointer;transition:transform .2s,background .2s,border-color .2s,color .2s}
+    .plus-btn svg{width:19px;height:19px;transition:transform .2s}
+    .plus-btn:hover,.plus-btn.active{background:#f29a4520;border-color:#f29a4560;color:#ffc184}
+    .plus-btn.active svg{transform:rotate(45deg)}
+    .fox-menu{display:none;position:absolute;left:0;bottom:calc(100% + 13px);width:min(320px,calc(100vw - 44px));padding:15px;border:1px solid #ffffff20;border-radius:20px;background:linear-gradient(155deg,#303030f5,#1e1e1ef7);box-shadow:0 18px 55px #0009;backdrop-filter:blur(18px);z-index:15;animation:foxMenuIn .18s ease both}
+    .fox-menu.show{display:block}
+    .fox-menu-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+    .fox-menu-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:14px;background:#f29a4520;color:#ffc184}
+    .fox-menu-icon svg{width:21px;height:21px}
+    .fox-menu-head b{display:block;font-size:13px}
+    .fox-menu-head small{display:block;color:#999;font-size:10px;margin-top:3px}
+    .fox-menu-desc{font-size:11px;line-height:1.6;color:#aaa;margin:0 0 13px}
+    .fox-menu .fox-toggle-row{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #ffffff13;border-radius:14px;background:#ffffff08}
+    .fox-toggle-copy{flex:1;min-width:0}
+    .fox-toggle-copy b{display:block;font-size:12px}
+    .fox-toggle-copy small{display:block;margin-top:3px;font-size:10px;color:#999}
+    .fox-menu-status{font-size:10px;color:#a8dcb8;margin-top:10px;min-height:14px}
+    @keyframes foxMenuIn{from{opacity:0;transform:translateY(7px) scale(.98)}to{opacity:1;transform:none}}
+    .md pre{margin:.8em 0;padding:13px 15px;overflow-x:auto;border:1px solid #ffffff16;border-radius:13px;background:#141414;color:#e6e1db;font:12.5px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+    .md pre code{font:inherit;color:inherit}
+    @media(max-width:720px){.welcome{padding:24px 14px 28px}.welcome-extra{gap:8px;margin-top:17px}.welcome-extra-card{padding:11px 10px;gap:8px}.welcome-extra-ic{width:33px;height:33px;flex-basis:33px}.welcome-extra-copy b{font-size:11px}.welcome-extra-copy small{font-size:9px}.plus-btn{width:36px;height:36px;flex-basis:36px}.fox-menu{left:-2px}}
+    @media(max-width:390px){.welcome-extra{grid-template-columns:1fr}.welcome-extra-card{padding:10px 12px}}
 
     /* v5 – AI bez bubliny, kulaté bubliny uživatele, plynulost na mobilu */
     html,body{position:fixed;inset:0;width:100%;overflow:hidden;overscroll-behavior:none}
@@ -278,6 +316,19 @@
           <button class="suggestion"><i data-lucide="message-circle"></i>Pojďme si povídat</button>
           <button class="suggestion"><i data-lucide="lightbulb"></i>Poraď mi s nápadem</button>
           <button class="suggestion"><i data-lucide="book-open"></i>Vysvětli mi něco jednoduše</button>
+          <button class="suggestion"><i data-lucide="gamepad-2"></i>Vymysli mi liščí hru</button>
+        </div>
+        <div class="welcome-extra">
+          <button class="welcome-extra-card" id="welcomeFox" type="button">
+            <span class="welcome-extra-ic"><i data-lucide="paw-print"></i></span>
+            <span class="welcome-extra-copy"><b>Fox mode</b><small id="welcomeFoxState">Přepni Ouško do liščího stylu</small></span>
+            <i class="welcome-extra-arrow" data-lucide="chevron-right"></i>
+          </button>
+          <button class="welcome-extra-card" id="welcomeIdea" type="button">
+            <span class="welcome-extra-ic"><i data-lucide="sparkles"></i></span>
+            <span class="welcome-extra-copy"><b>Liščí inspirace</b><small>Společně vymyslíme něco zábavného</small></span>
+            <i class="welcome-extra-arrow" data-lucide="chevron-right"></i>
+          </button>
         </div>
       </section>
       <section class="chat" id="chat" aria-live="polite"></section>
@@ -288,6 +339,19 @@
         <div class="rate-limit-copy"><p class="rate-limit-title">Zprávy jsou dočasně pozastavené</p><p class="rate-limit-text">Píšeš moc zpráv moc rychle. Zkus to za chvíli.</p><div class="rate-limit-time" id="rateLimitTime"></div></div>
       </div>
       <form class="composer" id="form">
+        <button class="plus-btn" id="foxMenuButton" type="button" aria-label="Další možnosti" aria-expanded="false" title="Další možnosti"><i data-lucide="plus"></i></button>
+        <div class="fox-menu" id="foxMenu" role="dialog" aria-label="Fox mode">
+          <div class="fox-menu-head">
+            <span class="fox-menu-icon"><i data-lucide="paw-print"></i></span>
+            <span><b>Fox mode</b><small>Liščí osobnost Ouška</small></span>
+          </div>
+          <p class="fox-menu-desc">Když ho zapneš, Ouško bude mluvit víc jako hravý malý plyšový lišák. Normální režim zůstane po vypnutí beze změny.</p>
+          <label class="fox-toggle-row" for="optFoxMode">
+            <span class="fox-toggle-copy"><b>Zapnout Fox mode</b><small>Roztomilejší a liščí styl odpovědí</small></span>
+            <input type="checkbox" id="optFoxMode" class="switch">
+          </label>
+          <div class="fox-menu-status" id="foxMenuStatus">Fox mode je vypnutý.</div>
+        </div>
         <textarea id="prompt" rows="1" maxlength="8000" placeholder="Napiš Ouškovi zprávu…" aria-label="Zpráva"></textarea>
         <button class="send idle" id="send" type="submit" aria-label="Odeslat"><i data-lucide="arrow-up"></i></button>
       </form>
@@ -303,14 +367,15 @@
       <button class="icon-btn" id="closeApiModal" type="button" aria-label="Zavřít" title="Zavřít"><i data-lucide="x"></i></button>
     </div>
     <div class="set-group">
-      <div class="set-row"><span class="set-ic"><i data-lucide="server"></i></span><div class="set-text"><b>OuškoAI</b><small>Chatbot na webu</small></div><span class="set-badge"><i data-lucide="shield-check"></i>Online</span></div>
+      <div class="set-row"><span class="set-ic"><i data-lucide="server"></i></span><div class="set-text"><b>Zdroj odpovědí</b><small>Groq přes server</small></div><span class="set-badge"><i data-lucide="shield-check"></i>Online</span></div>
     </div>
     <div class="set-group">
       <button class="set-row set-danger" id="clearMem" type="button"><span class="set-ic"><i data-lucide="brain"></i></span><div class="set-text"><b>Smazat paměť Ouška</b><small id="memCount"></small></div><i data-lucide="chevron-right"></i></button>
       <div class="set-row"><span class="set-ic"><i data-lucide="a-large-small"></i></span><div class="set-text"><b>Velikost textu</b><small>Platí pro celý chat</small></div><select id="optSize" class="set-select"><option value="0.92">Malý</option><option value="1">Střední</option><option value="1.12">Velký</option></select></div>
     </div>
     <div class="set-group">
-      <label class="set-row" for="optTyping"><span class="set-ic"><i data-lucide="type"></i></span><div class="set-text"><b>Psaní odpovědi</b><small>Text se objevuje postupně</small></div><input type="checkbox" id="optTyping" class="switch"></label>
+      <label class="set-row" for="optTyping"><span class="set-ic"><i data-lucide="type"></i></span><div class="set-text"><b>Psaní odpovědi</b><small>Text, odrážky i tabulky se vykreslují postupně</small></div><input type="checkbox" id="optTyping" class="switch"></label>
+      <div class="set-row"><span class="set-ic"><i data-lucide="gauge"></i></span><div class="set-text"><b>Rychlost psaní</b><small>Jak rychle se odpověď objeví</small></div><select id="optSpeed" class="set-select"><option value="slow">Pomalá</option><option value="normal">Normální</option><option value="fast">Rychlá</option><option value="instant">Okamžitá</option></select></div>
       <label class="set-row" for="optMotion"><span class="set-ic"><i data-lucide="wand-sparkles"></i></span><div class="set-text"><b>Animace rozhraní</b><small>Přilétání a mizení prvků</small></div><input type="checkbox" id="optMotion" class="switch"></label>
     </div>
     <div class="set-group">
@@ -341,8 +406,11 @@
   let busy = false;
   let stick = true;
   const SETTINGS_KEY = "ouskoai.settings.v1";
-  const settings = { typing: true, motion: true, size: "1" };
+  const settings = { typing: true, motion: true, size: "1", speed: "normal" };
   try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")); } catch {}
+  const FOX_MODE_KEY = "ouskoai.foxMode.v1";
+  let foxMode = false;
+  try { foxMode = localStorage.getItem(FOX_MODE_KEY) === "true"; } catch {}
   const MEM_KEY = "ouskoai.memory.v2";
   let memory = [];
   try { const m = JSON.parse(localStorage.getItem(MEM_KEY) || "null"); if (Array.isArray(m)) memory = m.filter(x => typeof x === "string").slice(-60); } catch {}
@@ -392,7 +460,7 @@
       t.replaceWith(w);
       w.append(t);
     });
-    el.querySelectorAll("pre").forEach(pre => wrapCode(pre, final));
+    if (final) el.querySelectorAll("pre").forEach(pre => wrapCode(pre, true));
     if (final) icons();
   }
   function wrapCode(pre, final) {
@@ -428,7 +496,22 @@
     $("#optTyping").checked = !!settings.typing;
     $("#optMotion").checked = !!settings.motion;
     $("#optSize").value = settings.size;
+    $("#optSpeed").value = settings.speed || "normal";
     document.documentElement.style.setProperty("--fs", settings.size);
+  }
+  function updateFoxModeUI() {
+    $("#optFoxMode").checked = foxMode;
+    $("#foxMenuButton").classList.toggle("active", foxMode);
+    $("#foxMenuButton").setAttribute("aria-pressed", String(foxMode));
+    $("#welcomeFoxState").textContent = foxMode ? "Zapnuto – Ouško mluví jako lišák" : "Přepni Ouško do liščího stylu";
+    $("#welcomeFox").classList.toggle("active", foxMode);
+    $("#foxMenuStatus").textContent = foxMode ? "Fox mode je zapnutý." : "Fox mode je vypnutý.";
+  }
+  function setFoxMode(value, showMessage = true) {
+    foxMode = !!value;
+    try { localStorage.setItem(FOX_MODE_KEY, String(foxMode)); } catch {}
+    updateFoxModeUI();
+    if (showMessage) notify(foxMode ? "Fox mode zapnutý. Ouško je teď víc liščí!" : "Fox mode vypnutý. Ouško je zpět v normálním stylu.");
   }
 
   function loadConversations() {
@@ -538,40 +621,42 @@
   }
 
   function typeReply(el, text) {
-    setMarkdown(el, text, true);
-    if (!settings.typing) return Promise.resolve();
+    if (!settings.typing || settings.speed === "instant" || !text.length) {
+      setMarkdown(el, text, true);
+      return Promise.resolve();
+    }
+
+    // Vykreslujeme jen dosud napsanou část Markdownu. Nadpisy, odrážky,
+    // tabulky i jejich jednotlivé řádky se proto objevují spolu s textem.
+    const speeds = {
+      slow:   { chars: 2, delay: 42 },
+      normal: { chars: 5, delay: 25 },
+      fast:   { chars: 13, delay: 18 }
+    };
+    const speed = speeds[settings.speed] || speeds.normal;
+
     return new Promise(resolve => {
-      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-      const nodes = [];
-      let n;
-      while ((n = walker.nextNode())) if (n.nodeValue) nodes.push([n, n.nodeValue]);
-      nodes.forEach(([node]) => { node.nodeValue = ""; });
-      const total = nodes.reduce((a, [, t]) => a + t.length, 0);
-      const perFrame = Math.max(2, Math.ceil(total / 200));
+      let position = 0;
       const caret = document.createElement("span");
       caret.className = "caret";
-      let ni = 0, ci = 0;
+      caret.setAttribute("aria-hidden", "true");
+
       const step = () => {
-        let budget = perFrame;
-        while (budget > 0 && ni < nodes.length) {
-          const [node, full] = nodes[ni];
-          const take = Math.min(budget, full.length - ci);
-          ci += take; budget -= take;
-          node.nodeValue = full.slice(0, ci);
-          if (ci >= full.length) { ni++; ci = 0; }
-        }
-        if (ni < nodes.length) {
-          const cur = nodes[ni][0];
-          cur.parentNode.insertBefore(caret, cur.nextSibling);
+        position = Math.min(text.length, position + speed.chars);
+        const finished = position >= text.length;
+        setMarkdown(el, text.slice(0, position), finished);
+
+        if (!finished) {
+          el.append(caret);
           if (stick) chat.scrollTop = chat.scrollHeight;
-          requestAnimationFrame(step);
+          window.setTimeout(step, speed.delay);
         } else {
           caret.remove();
           if (stick) chat.scrollTop = chat.scrollHeight;
           resolve();
         }
       };
-      requestAnimationFrame(step);
+      step();
     });
   }
   function currentConversation() { return conversations.find(c => c.id === activeId) || null; }
@@ -766,7 +851,13 @@
         .map(m => ({ role: m.role, content: m.content }));
       if (messages[0]?.role === "assistant") messages.shift();
       const ctx = memoryContext();
-      if (ctx && messages.length) messages[0].content = ctx + messages[0].content.slice(0, 8000 - ctx.length);
+      const foxContext = foxMode
+        ? "[Styl odpovědí: Jsi Ouško, malý oranžový plyšový lišák. V tomto režimu mluv o něco hravěji, mileji a roztomileji jako plyšový lišák. Občas přirozeně použij liščí přirovnání nebo jemnou liščí poznámku, ale nepřeháněj to, nepiš každou větu zdrobnělinami a zachovej schopnosti normální užitečné AI. Odpovídej česky, pokud uživatel nepíše jiným jazykem. Netvrď, že jsi skutečné živé zvíře nebo že fyzicky něco děláš. Tento styl platí jen při zapnutém Fox mode.]\n\n"
+        : "";
+      const requestContext = ctx + foxContext;
+      if (requestContext && messages.length) {
+        messages[0].content = requestContext + messages[0].content.slice(0, Math.max(0, 8000 - requestContext.length));
+      }
       const { data, error } = await supabaseClient.functions.invoke("ousko-chat", { body: { messages } });
       if (error) {
         let detail = error.message || "Server neodpověděl.";
@@ -821,7 +912,30 @@
   $("#sideSettings").addEventListener("click", () => { closeSidebar(); settingsModal.classList.add("show"); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") settingsModal.classList.remove("show"); });
   $("#optTyping").addEventListener("change", e => { settings.typing = e.target.checked; saveSettings(); });
+  $("#optSpeed").addEventListener("change", e => { settings.speed = e.target.value; saveSettings(); });
   $("#optMotion").addEventListener("change", e => { settings.motion = e.target.checked; saveSettings(); applySettings(); });
+  const foxMenu = $("#foxMenu"), foxMenuButton = $("#foxMenuButton");
+  foxMenuButton.addEventListener("click", e => {
+    e.preventDefault();
+    const open = !foxMenu.classList.contains("show");
+    foxMenu.classList.toggle("show", open);
+    foxMenuButton.setAttribute("aria-expanded", String(open));
+  });
+  $("#optFoxMode").addEventListener("change", e => setFoxMode(e.target.checked));
+  $("#welcomeFox").addEventListener("click", () => setFoxMode(!foxMode));
+  $("#welcomeIdea").addEventListener("click", () => sendMessage("Vymysli mi zábavnou liščí hru, kterou můžeme hrát přímo v chatu."));
+  document.addEventListener("pointerdown", e => {
+    if (!foxMenu.contains(e.target) && !foxMenuButton.contains(e.target)) {
+      foxMenu.classList.remove("show");
+      foxMenuButton.setAttribute("aria-expanded", "false");
+    }
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      foxMenu.classList.remove("show");
+      foxMenuButton.setAttribute("aria-expanded", "false");
+    }
+  });
   $("#clearMem").addEventListener("click", () => { memory = []; saveMemory(); applyMemory(); notify("Paměť byla smazána."); });
   $("#optSize").addEventListener("change", e => { settings.size = e.target.value; saveSettings(); applySettings(); });
   sendButton.addEventListener("pointerdown", e => e.preventDefault());
@@ -866,6 +980,7 @@
   if (conversations.length) selectConversation([...conversations].sort((a,b) => b.updatedAt - a.updatedAt)[0].id);
   applySettings();
   applyMemory();
+  updateFoxModeUI();
   icons();
   syncSend();
   if (window.innerWidth > 720) promptBox.focus();
