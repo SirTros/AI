@@ -429,26 +429,52 @@
     sendButton.disabled = true;
   }
   function startRateLimitCooldown(error) {
-    let seconds = 60;
+    let seconds = 0;
     const headers = error?.context?.headers || error?.headers || error?.context?.response?.headers;
+    const message = String(error?.message || error?.context?.message || "");
     try {
       const retryAfter = headers?.get?.("retry-after");
       if (retryAfter) {
         const parsed = Number(retryAfter);
-        seconds = Number.isFinite(parsed) ? parsed : Math.max(1, (Date.parse(retryAfter) - Date.now()) / 1000);
+        seconds = Number.isFinite(parsed) ? parsed : Math.max(0, (Date.parse(retryAfter) - Date.now()) / 1000);
       }
-      const reset = headers?.get?.("x-ratelimit-reset-requests") || headers?.get?.("x-ratelimit-reset-tokens");
-      if (reset && !headers?.get?.("retry-after")) {
-        const match = String(reset).match(/(\d+(?:\.\d+)?)(ms|s|m)?/i);
-        if (match) seconds = Number(match[1]) * (match[2]?.toLowerCase() === "ms" ? 0.001 : match[2]?.toLowerCase() === "m" ? 60 : 1);
+
+      if (!seconds) {
+        const reset = headers?.get?.("x-ratelimit-reset-requests") || headers?.get?.("x-ratelimit-reset-tokens");
+        if (reset) {
+          const match = String(reset).match(/(\d+(?:\.\d+)?)\s*(ms|s|m)?/i);
+          if (match) seconds = Number(match[1]) * (match[2]?.toLowerCase() === "ms" ? 0.001 : match[2]?.toLowerCase() === "m" ? 60 : 1);
+        }
+      }
+
+      // Groq často vrací např. „Please try again in 11.887654s“.
+      // Z chybové zprávy vezmeme skutečný čas čekání, ne pevnou minutovou hodnotu.
+      if (!seconds && message) {
+        const patterns = [
+          /(?:try again|retry|available|reset)(?:\s+in)?\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(ms|milliseconds?|s|sec(?:onds?)?|m|minutes?)?/i,
+          /(?:in|after)\s+(\d+(?:\.\d+)?)\s*(ms|milliseconds?|s|sec(?:onds?)?|m|minutes?)/i,
+          /\b(\d+(?:\.\d+)?)\s*(ms|milliseconds?|s|sec(?:onds?)?|m|minutes?)\b/i
+        ];
+        for (const pattern of patterns) {
+          const match = message.match(pattern);
+          if (!match) continue;
+          const unit = (match[2] || "s").toLowerCase();
+          const multiplier = unit.startsWith("ms") || unit.startsWith("millisecond") ? 0.001
+            : unit === "m" || unit.startsWith("minute") ? 60 : 1;
+          seconds = Number(match[1]) * multiplier;
+          if (seconds > 0) break;
+        }
       }
     } catch {}
-    seconds = Math.min(3600, Math.max(5, Math.ceil(seconds)));
+
+    // Zaokrouhlení nahoru + 1 sekunda rezervy kvůli zpoždění.
+    seconds = Math.min(3600, Math.max(2, Math.ceil(seconds || 60) + 1));
     rateLimitUntil = Date.now() + seconds * 1000;
     updateRateLimitBanner();
     if (rateLimitTimer) clearInterval(rateLimitTimer);
-    rateLimitTimer = setInterval(updateRateLimitBanner, 1000);
+    rateLimitTimer = setInterval(updateRateLimitBanner, 250);
   }
+
   function typeReply(el, text) {
     setMarkdown(el, text, true);
     if (!settings.typing) return Promise.resolve();
