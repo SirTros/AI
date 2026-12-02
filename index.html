@@ -724,6 +724,55 @@
     return 500;
   }
 
+  async function streamOuskoReply(accessToken, messages, onChunk) {
+    const response = await fetch(SUPABASE_URL + "/functions/v1/ousko-chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": "Bearer " + accessToken
+      },
+      body: JSON.stringify({ messages, stream: true })
+    });
+    if (!response.ok) {
+      let payload = {};
+      try { payload = await response.json(); } catch {}
+      const error = new Error(payload.error || "Server neodpověděl.");
+      error.status = response.status;
+      error.headers = response.headers;
+      throw error;
+    }
+    if (!response.body) throw new Error("Server neposlal stream odpovědi.");
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "", output = "";
+    const consume = block => {
+      const data = block.split("\n").filter(line => line.startsWith("data:")).map(line => line.slice(5).trim()).join("\n");
+      if (!data || data === "[DONE]") return;
+      let event;
+      try { event = JSON.parse(data); } catch { return; }
+      if (event.type === "error") throw new Error(event.error?.message || "Ouško nemohlo dokončit odpověď.");
+      if (event.type === "content_block_delta" && event.delta?.type === "text_delta" && typeof event.delta.text === "string") {
+        output += event.delta.text;
+        onChunk(output);
+      }
+    };
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let boundary;
+      while ((boundary = buffer.indexOf("\n\n")) !== -1) {
+        const block = buffer.slice(0, boundary);
+        buffer = buffer.slice(boundary + 2);
+        consume(block);
+      }
+    }
+    buffer += decoder.decode();
+    if (buffer.trim()) consume(buffer);
+    return output;
+  }
+
   async function sendMessage(text) {
     const value = text.trim();
     if (!value || busy || Date.now() < rateLimitUntil) { updateRateLimitBanner(); return; }
@@ -764,26 +813,34 @@
       }
       const messages = conversation.messages
         .filter(m => ["user", "assistant"].includes(m.role) && !m.error)
-        .slice(-100)
         .map(m => ({ role: m.role, content: m.content }));
       if (messages[0]?.role === "assistant") messages.shift();
       const ctx = memoryContext();
       if (ctx && messages.length) messages[0].content = ctx + messages[0].content.slice(0, 8000 - ctx.length);
-      const { data, error } = await supabaseClient.functions.invoke("ousko-chat", { body: { messages } });
-      if (error) {
-        let detail = error.message || "Server neodpověděl.";
-        if (error.context && typeof error.context.json === "function") {
-          const payload = await error.context.json().catch(() => null);
-          if (payload?.error) detail = payload.error;
-        }
-        throw new Error(detail);
-      }
-      const reply = extractMemory(typeof data?.reply === "string" ? data.reply.trim() : "");
-      if (!reply) throw new Error(data?.error || "Ouško zatím neposlalo odpověď.");
+
+      const session = await supabaseClient.auth.getSession();
+      if (session.error || !session.data?.session?.access_token) throw new Error("Nepodařilo se ověřit připojení k serveru.");
+      const bubble = typing.querySelector(".bubble");
+      bubble.replaceChildren();
+      const streamContent = document.createElement("div");
+      streamContent.className = "stream-content";
+      const streamDots = document.createElement("span");
+      streamDots.className = "typing stream-typing";
+      streamDots.innerHTML = "<i></i><i></i><i></i>";
+      bubble.append(streamContent, streamDots);
+
+      const streamed = await streamOuskoReply(session.data.session.access_token, messages, partial => {
+        setMarkdown(streamContent, partial, false);
+        bubble.append(streamDots);
+        if (stick) chat.scrollTop = chat.scrollHeight;
+      });
+      const reply = extractMemory(streamed.trim());
+      if (!reply) throw new Error("Ouško zatím neposlalo odpověď.");
       conversation.messages.push({ role: "assistant", content: reply });
       conversation.updatedAt = Date.now();
       saveConversations();
-      await typeReply(typing.querySelector(".bubble"), reply);
+      setMarkdown(streamContent, reply, true);
+      streamDots.remove();
       renderHistory();
     } catch (error) {
       typing.remove();
