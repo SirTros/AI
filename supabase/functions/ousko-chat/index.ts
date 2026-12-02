@@ -54,8 +54,9 @@ Deno.serve(async (req: Request) => {
       signal: AbortSignal.timeout(45000),
     });
 
-    const result = await upstream.json().catch(() => ({}));
+    let result: any = {};
     if (!upstream.ok) {
+      result = await upstream.json().catch(() => ({}));
       console.error("Anthropic request failed:", upstream.status, result?.error?.type ?? "unknown");
       if (upstream.status === 401 || upstream.status === 403) {
         return json({ error: "Claude API odmítlo API klíč. Zkontroluj ho v Supabase Secrets." }, 502);
