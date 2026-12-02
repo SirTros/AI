@@ -23,7 +23,7 @@ Deno.serve(async (req: Request) => {
 
   try {
     const body = await req.json();
-    if (!Array.isArray(body?.messages) || body.messages.length < 1 || body.messages.length > 20) {
+    if (!Array.isArray(body?.messages) || body.messages.length < 1) {
       return json({ error: "Neplatná konverzace." }, 400);
     }
 
@@ -47,6 +47,7 @@ Deno.serve(async (req: Request) => {
       body: JSON.stringify({
         model: "claude-sonnet-5-5",
         max_tokens: 1200,
+        stream: true,
         system: "Jsi Ouško, přátelský malý oranžový lišák a hlasový/chatový společník. Mluv přirozeně česky, mile, stručně a srozumitelně. Neříkej o uživateli nic, co ti sám nesdělil. Když něco nevíš, přiznej to. Nepředstírej, že ovládáš skutečné zařízení nebo že máš přístup k jeho poloze či souborům.",
         messages,
       }),
@@ -62,13 +63,27 @@ Deno.serve(async (req: Request) => {
       if (upstream.status === 404) {
         return json({ error: "Claude model nebyl nalezen. Zkontroluj nastavení modelu na serveru." }, 502);
       }
-      return json({ error: "Claude API požadavek se nepodařil (HTTP " + upstream.status + "). Zkus to prosím znovu." }, 502);
+      const headers = new Headers({ ...corsHeaders, "Content-Type": "application/json; charset=utf-8" });
+      for (const name of ["retry-after", "x-ratelimit-reset-requests", "x-ratelimit-reset-tokens"]) {
+        const value = upstream.headers.get(name);
+        if (value) headers.set(name, value);
+      }
+      return new Response(JSON.stringify({ error: "Claude API požadavek se nepodařil (HTTP " + upstream.status + "). Zkus to prosím znovu." }), {
+        status: upstream.status,
+        headers,
+      });
     }
-    const reply = Array.isArray(result.content)
-      ? result.content.filter((part: { type?: string }) => part.type === "text").map((part: { text?: string }) => part.text ?? "").join("\n").trim()
-      : "";
-    if (!reply) return json({ error: "Claude vrátil prázdnou odpověď." }, 502);
-    return json({ reply });
+    if (!upstream.body) return json({ error: "Claude neposlal stream odpovědi." }, 502);
+    return new Response(upstream.body, {
+      status: 200,
+      headers: {
+        ...corsHeaders,
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+        "Connection": "keep-alive",
+        "X-Accel-Buffering": "no",
+      },
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Neznámá chyba.";
     return json({ error: message }, 400);
