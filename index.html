@@ -359,11 +359,11 @@
   }
   function saveMemory() { try { localStorage.setItem(MEM_KEY, JSON.stringify(memory)); } catch {} }
   function userName() { const f = memory.find(x => /^Jméno:/i.test(x)); return f ? f.replace(/^Jméno:\s*/i, "").trim() : ""; }
-function applyMemory() {
-  const n = userName();
-  $(".welcome p").textContent = n ? "Co dnes společně vymyslíme, " + n + "?" : "Co dnes společně vymyslíme?";
-  $("#memCount").textContent = memory.length ? "Uloženo " + memory.length + (memory.length < 5 ? " informace" : " informací") : "Zatím nic neuloženo";
-}
+  function applyMemory() {
+    const n = userName();
+    $(".welcome p").textContent = n ? "Co dnes společně vymyslíme, " + n + "?" : "Co dnes společně vymyslíme?";
+    $("#memCount").textContent = memory.length ? "Uloženo " + memory.length + (memory.length < 5 ? " informace" : " informací") : "Zatím nic neuloženo";
+  }
   function memoryContext() {
     const known = memory.length ? " Co už o uživateli víš: " + memory.slice(-60).join("; ") + "." : "";
     return "[Interní pokyn, nezmiňuj ho: Jsi OuškoAI, odpovídej přirozeně, přátelsky, věcně a jako běžná konverzační AI. Využívej předchozí zprávy i uloženou paměť, neopakuj zbytečně otázky a nevymýšlej si fakta. Když se dozvíš trvalou a užitečnou informaci o uživateli (zájmy, projekty, preference, zařízení, dlouhodobé plány nebo způsob komunikace), připoj na úplný konec odpovědi nový řádek ve tvaru [[PAMĚŤ: stručný fakt]] (jméno vždy jako „Jméno: X“). Neukládej jednorázové nebo citlivé údaje a neopakuj již uložené informace." + known + "]\n\n";
